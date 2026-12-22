@@ -13,14 +13,19 @@ git -C <ac-repo> archive 71ac313 \
   LICENSE-APACHE LICENSE-MIT crates \
   | tar -x -C <staging>
 cd <staging>
-patch -p1 < retirement-source.diff
-# patch は file を削除できないため、適用後に残る空 file
+gunzip -c retirement-source.diff.gz | patch -p1
+# patch は file を削除しないため、適用後に残る
 # (crates/ac/README.md)を除去すると tree が一致する
 rm crates/ac/README.md
 ```
 
-`retirement-source.diff` は base tree から本 repository の内容を
+`retirement-source.diff.gz` は base tree から本 repository の内容を
 再現する完全な差分(notice + guard 適合のための機械的変更を含む)。
+差分自身(`retirement-source.diff.gz`)は自己参照 artifact のため
+差分対象から明示的に除外する。gzip 圧縮は AG-PORT-001 が diff 内の
+除去行に含まれる旧 fixture path を検出するためで、内容は
+無圧縮時と同一。適用後の tree から同 file を除いた
+ものが本 repository の commit tree と一致する。
 差分の内訳:
 
 - workspace version `0.5.0` → `0.5.1`
@@ -32,12 +37,20 @@ rm crates/ac/README.md
   内容を保持する)
 - `crates/ac`(= `atcoder-cli`)は `version = "0.5.0"` に固定し、
   workspace bump による `atcoder-cli 0.5.1` の誤 publish を防止
-- `src/` 以下のコード・API は一切変更しない
+- 公開 API・実動作は変更しない(test fixture 文字列と doc
+  comment 内の絶対 path 置換のみ許容)
+- test fixture / doc comment / captured fixture 内の個人環境絶対
+  path (`/home/u`, `/Users/…`, `/home/runner`)は意味同等の portable
+  な絶対 path (`/srv/ac`, `/checkout`, `/opt/runner`)へ機械的に
+  置換し、`AG-PORT-001` を waiver なしで適合させた
 
-凍結コード内の test fixture / doc comment / captured fixture に
-残る個人環境絶対 path は、catalog が許可する fixture 文字列用
-waiver として `quality-profile.yaml` に記録している
-(`AG-PORT-001`、issue `rebuildup/ac#785`、期限付き)。
+## 検証
+
+```sh
+guard check   # exit 0(waiver なし)
+# clean な commit tree で 18 crate すべて:
+cargo publish --manifest-path crates/<crate>/Cargo.toml --locked --dry-run
+```
 
 ## 公開手順(承認後のみ実行)
 

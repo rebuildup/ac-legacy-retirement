@@ -538,7 +538,7 @@
 	
 		<tr><td>プロデル (mono版プロデル 2.0.1353)</td><td>mono produire-mono/rdrc.exe /console /mono /quiet produire-mono/Main.rdr<br>if [ $? -ne 0 ]; then<br>  rm -f produire-mono/Main.exe<br>fi<br></td><td>[&#34;mono&#34;,&#34;produire-mono/Main.exe&#34;]</td></tr>
 	
-		<tr><td>Julia (Julia 1.11.6)</td><td>export PATH=$PATH:/home/runner/.juliaup/bin<br>julia -e &#34;Meta.parse(\&#34;begin \&#34; * read(\&#34;Main.jl\&#34;,String) * \&#34; end\&#34;)&#34; &amp;&amp; touch ok &amp;&amp; julia Main.jl ONLINE_JUDGE 2&gt; /dev/null<br></td><td>[&#34;julia&#34;,&#34;--threads=auto&#34;,&#34;--startup-file=no&#34;,&#34;--history-file=no&#34;,&#34;Main.jl&#34;]</td></tr>
+		<tr><td>Julia (Julia 1.11.6)</td><td>export PATH=$PATH:/opt/runner/.juliaup/bin<br>julia -e &#34;Meta.parse(\&#34;begin \&#34; * read(\&#34;Main.jl\&#34;,String) * \&#34; end\&#34;)&#34; &amp;&amp; touch ok &amp;&amp; julia Main.jl ONLINE_JUDGE 2&gt; /dev/null<br></td><td>[&#34;julia&#34;,&#34;--threads=auto&#34;,&#34;--startup-file=no&#34;,&#34;--history-file=no&#34;,&#34;Main.jl&#34;]</td></tr>
 	
 		<tr><td>Python (Codon 0.19.3)</td><td>export CODON_PYTHON=/usr/local/lib/libpython3.13.so<br>codon build --release -o a.out Main.py 2&gt;&amp;1 &gt; /dev/null | ansifilter 1&gt;&amp;2<br></td><td>[&#34;./a.out&#34;]</td></tr>
 	
@@ -920,7 +920,7 @@
 	
 		<tr><td>プロデル (mono版プロデル 2.0.1353)</td><td>mono produire-mono/rdrc.exe /console /mono /quiet produire-mono/Main.rdr<br>if [ $? -ne 0 ]; then<br>  rm -f produire-mono/Main.exe<br>fi<br></td><td>[&#34;mono&#34;,&#34;produire-mono/Main.exe&#34;]</td></tr>
 	
-		<tr><td>Julia (Julia 1.11.6)</td><td>export PATH=$PATH:/home/runner/.juliaup/bin<br>julia -e &#34;Meta.parse(\&#34;begin \&#34; * read(\&#34;Main.jl\&#34;,String) * \&#34; end\&#34;)&#34; &amp;&amp; touch ok &amp;&amp; julia Main.jl ONLINE_JUDGE 2&gt; /dev/null<br></td><td>[&#34;julia&#34;,&#34;--threads=auto&#34;,&#34;--startup-file=no&#34;,&#34;--history-file=no&#34;,&#34;Main.jl&#34;]</td></tr>
+		<tr><td>Julia (Julia 1.11.6)</td><td>export PATH=$PATH:/opt/runner/.juliaup/bin<br>julia -e &#34;Meta.parse(\&#34;begin \&#34; * read(\&#34;Main.jl\&#34;,String) * \&#34; end\&#34;)&#34; &amp;&amp; touch ok &amp;&amp; julia Main.jl ONLINE_JUDGE 2&gt; /dev/null<br></td><td>[&#34;julia&#34;,&#34;--threads=auto&#34;,&#34;--startup-file=no&#34;,&#34;--history-file=no&#34;,&#34;Main.jl&#34;]</td></tr>
 	
 		<tr><td>Python (Codon 0.19.3)</td><td>export CODON_PYTHON=/usr/local/lib/libpython3.13.so<br>codon build --release -o a.out Main.py 2&gt;&amp;1 &gt; /dev/null | ansifilter 1&gt;&amp;2<br></td><td>[&#34;./a.out&#34;]</td></tr>
 	

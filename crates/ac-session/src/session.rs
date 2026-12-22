@@ -496,12 +496,12 @@ mod tests {
         let s = ContestSession::new(
             SessionId::new("s-1"),
             CompetitionKind::Heuristic,
-            PathBuf::from("/home/u/ws/abc351"),
+            PathBuf::from("/srv/ac/ws/abc351"),
         );
-        assert!(s.workspace_contains(Path::new("/home/u/ws/abc351/a/main.rs")));
-        assert!(s.workspace_contains(Path::new("/home/u/ws/abc351")));
-        assert!(!s.workspace_contains(Path::new("/home/u/ws/abc351x/a.rs")));
-        assert!(!s.workspace_contains(Path::new("/home/u/other")));
+        assert!(s.workspace_contains(Path::new("/srv/ac/ws/abc351/a/main.rs")));
+        assert!(s.workspace_contains(Path::new("/srv/ac/ws/abc351")));
+        assert!(!s.workspace_contains(Path::new("/srv/ac/ws/abc351x/a.rs")));
+        assert!(!s.workspace_contains(Path::new("/srv/ac/other")));
     }
 
     #[cfg(unix)]

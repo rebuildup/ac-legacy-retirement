@@ -12,14 +12,3 @@ lanes:
   fast: "scripts/validate-fast.sh"
   integration: "scripts/validate-matrix.sh"
 
-waivers:
-  - rule_id: "AG-PORT-001"
-    reason: >-
-      凍結済み v0.5.x コードの test fixture / doc comment / captured
-      web fixture に含まれる個人環境絶対 path (/home/u, /Users/…)。
-      18 crate のコードと API は publish 済み artifact との対応を
-      保つため変更できず、rule catalog が許可する fixture 文字列用
-      waiver (issue + expiry) を適用する。retirement publish 完了
-      後に本 repository を archive するか waiver を再評価する。
-    issue: "rebuildup/ac#785"
-    expires: "2027-06-30"

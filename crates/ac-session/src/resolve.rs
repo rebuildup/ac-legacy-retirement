@@ -770,47 +770,47 @@ mod tests {
     #[test]
     fn cwd_inside_workspace_resolves_session() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
-        add(&mut reg, "s-2", "/home/u/ahc001");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
+        add(&mut reg, "s-2", "/srv/ac/ahc001");
 
         let resolved = reg
             .resolve(&TargetRequest {
-                cwd: Some(PathBuf::from("/home/u/abc351/a")),
+                cwd: Some(PathBuf::from("/srv/ac/abc351/a")),
                 ..req()
             })
             .expect("resolve");
         assert_eq!(resolved.session.as_str(), "s-1");
-        assert_eq!(resolved.subject, Some(PathBuf::from("/home/u/abc351/a")));
+        assert_eq!(resolved.subject, Some(PathBuf::from("/srv/ac/abc351/a")));
     }
 
     #[test]
     fn editing_file_resolves_and_beats_cwd_of_same_session() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
 
         let resolved = reg
             .resolve(&TargetRequest {
-                cwd: Some(PathBuf::from("/home/u/abc351")),
-                editing_file: Some(PathBuf::from("/home/u/abc351/c/main.rs")),
+                cwd: Some(PathBuf::from("/srv/ac/abc351")),
+                editing_file: Some(PathBuf::from("/srv/ac/abc351/c/main.rs")),
                 ..req()
             })
             .expect("resolve");
         assert_eq!(
             resolved.subject,
-            Some(PathBuf::from("/home/u/abc351/c/main.rs"))
+            Some(PathBuf::from("/srv/ac/abc351/c/main.rs"))
         );
     }
 
     #[test]
     fn conflicting_file_and_cwd_hints_are_ambiguous() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
-        add(&mut reg, "s-2", "/home/u/ahc001");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
+        add(&mut reg, "s-2", "/srv/ac/ahc001");
 
         let err = reg
             .resolve(&TargetRequest {
-                cwd: Some(PathBuf::from("/home/u/abc351")),
-                editing_file: Some(PathBuf::from("/home/u/ahc001/main.rs")),
+                cwd: Some(PathBuf::from("/srv/ac/abc351")),
+                editing_file: Some(PathBuf::from("/srv/ac/ahc001/main.rs")),
                 ..req()
             })
             .expect_err("must be ambiguous");
@@ -825,12 +825,12 @@ mod tests {
     fn two_sessions_at_same_depth_are_ambiguous() {
         let mut reg = registry();
         // Overlapping roots: neither is deeper than the other.
-        add(&mut reg, "s-1", "/home/u/ws");
-        add(&mut reg, "s-2", "/home/u/ws");
+        add(&mut reg, "s-1", "/srv/ac/ws");
+        add(&mut reg, "s-2", "/srv/ac/ws");
 
         let err = reg
             .resolve(&TargetRequest {
-                cwd: Some(PathBuf::from("/home/u/ws/task")),
+                cwd: Some(PathBuf::from("/srv/ac/ws/task")),
                 ..req()
             })
             .expect_err("must be ambiguous");
@@ -840,12 +840,12 @@ mod tests {
     #[test]
     fn deeper_workspace_root_wins() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/ws");
-        add(&mut reg, "s-2", "/home/u/ws/abc351");
+        add(&mut reg, "s-1", "/srv/ac/ws");
+        add(&mut reg, "s-2", "/srv/ac/ws/abc351");
 
         let resolved = reg
             .resolve(&TargetRequest {
-                cwd: Some(PathBuf::from("/home/u/ws/abc351/a")),
+                cwd: Some(PathBuf::from("/srv/ac/ws/abc351/a")),
                 ..req()
             })
             .expect("resolve");
@@ -855,8 +855,8 @@ mod tests {
     #[test]
     fn no_match_without_fallback_errors() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
-        add(&mut reg, "s-2", "/home/u/ahc001");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
+        add(&mut reg, "s-2", "/srv/ac/ahc001");
 
         let err = reg.resolve(&req()).expect_err("no hints, two sessions");
         assert!(matches!(err, ResolutionError::NoMatchingSession));
@@ -865,7 +865,7 @@ mod tests {
     #[test]
     fn single_open_session_is_unambiguous_fallback() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
 
         let resolved = reg.resolve(&req()).expect("singleton fallback");
         assert_eq!(resolved.session.as_str(), "s-1");
@@ -878,14 +878,14 @@ mod tests {
         // local operations (phase carried in the result) instead of being
         // silently absorbed by an unrelated open session.
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
         reg.transition(&SessionId::new("s-1"), SessionTransition::Finish)
             .expect("finish");
-        add(&mut reg, "s-2", "/home/u/other");
+        add(&mut reg, "s-2", "/srv/ac/other");
 
         let resolved = reg
             .resolve(&TargetRequest {
-                cwd: Some(PathBuf::from("/home/u/abc351/a")),
+                cwd: Some(PathBuf::from("/srv/ac/abc351/a")),
                 ..req()
             })
             .expect("resolve");
@@ -895,8 +895,8 @@ mod tests {
         // Submission resolution stays strict: closed sessions are refused.
         let err = reg
             .resolve_for_submit(&SubmitRequest {
-                cwd: Some(PathBuf::from("/home/u/abc351/a")),
-                source: Some(PathBuf::from("/home/u/abc351/a/src/main.rs")),
+                cwd: Some(PathBuf::from("/srv/ac/abc351/a")),
+                source: Some(PathBuf::from("/srv/ac/abc351/a/src/main.rs")),
                 ..SubmitRequest::default()
             })
             .expect_err("closed session must not submit");
@@ -1111,13 +1111,13 @@ mod tests {
     #[test]
     fn explicit_session_wins_and_validates() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
-        add(&mut reg, "s-2", "/home/u/ahc001");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
+        add(&mut reg, "s-2", "/srv/ac/ahc001");
 
         let resolved = reg
             .resolve(&TargetRequest {
                 session: Some(SessionId::new("s-2")),
-                cwd: Some(PathBuf::from("/home/u/abc351")),
+                cwd: Some(PathBuf::from("/srv/ac/abc351")),
                 ..req()
             })
             .expect("resolve");
@@ -1137,25 +1137,25 @@ mod tests {
     #[test]
     fn explicit_session_reports_in_workspace_subject() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
 
         let resolved = reg
             .resolve(&TargetRequest {
                 session: Some(SessionId::new("s-1")),
-                editing_file: Some(PathBuf::from("/home/u/abc351/c/main.rs")),
+                editing_file: Some(PathBuf::from("/srv/ac/abc351/c/main.rs")),
                 ..req()
             })
             .expect("resolve");
         assert_eq!(
             resolved.subject,
-            Some(PathBuf::from("/home/u/abc351/c/main.rs"))
+            Some(PathBuf::from("/srv/ac/abc351/c/main.rs"))
         );
     }
 
     #[test]
     fn submit_requires_unambiguous_session_and_source() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
 
         // Singleton fallback is disabled for submit: no hints → error.
         let err = reg
@@ -1169,7 +1169,7 @@ mod tests {
         // Session resolves via cwd but no source → MissingSource.
         let err = reg
             .resolve_for_submit(&SubmitRequest {
-                cwd: Some(PathBuf::from("/home/u/abc351")),
+                cwd: Some(PathBuf::from("/srv/ac/abc351")),
                 ..SubmitRequest::default()
             })
             .expect_err("source required");
@@ -1178,13 +1178,13 @@ mod tests {
         // Explicit source completes the target.
         let target = reg
             .resolve_for_submit(&SubmitRequest {
-                cwd: Some(PathBuf::from("/home/u/abc351")),
-                source: Some(PathBuf::from("/home/u/abc351/c/main.rs")),
+                cwd: Some(PathBuf::from("/srv/ac/abc351")),
+                source: Some(PathBuf::from("/srv/ac/abc351/c/main.rs")),
                 ..SubmitRequest::default()
             })
             .expect("submit target");
         assert_eq!(target.session.as_str(), "s-1");
-        assert_eq!(target.source, PathBuf::from("/home/u/abc351/c/main.rs"));
+        assert_eq!(target.source, PathBuf::from("/srv/ac/abc351/c/main.rs"));
     }
 
     /// Sessions persisted before workspace roots were canonicalized
@@ -1229,27 +1229,27 @@ mod tests {
     #[test]
     fn submit_uses_editing_file_as_source() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/abc351");
+        add(&mut reg, "s-1", "/srv/ac/abc351");
 
         let target = reg
             .resolve_for_submit(&SubmitRequest {
-                editing_file: Some(PathBuf::from("/home/u/abc351/c/main.rs")),
+                editing_file: Some(PathBuf::from("/srv/ac/abc351/c/main.rs")),
                 ..SubmitRequest::default()
             })
             .expect("submit target");
-        assert_eq!(target.source, PathBuf::from("/home/u/abc351/c/main.rs"));
+        assert_eq!(target.source, PathBuf::from("/srv/ac/abc351/c/main.rs"));
     }
 
     #[test]
     fn submit_refuses_ambiguous_sessions() {
         let mut reg = registry();
-        add(&mut reg, "s-1", "/home/u/ws");
-        add(&mut reg, "s-2", "/home/u/ws");
+        add(&mut reg, "s-1", "/srv/ac/ws");
+        add(&mut reg, "s-2", "/srv/ac/ws");
 
         let err = reg
             .resolve_for_submit(&SubmitRequest {
-                cwd: Some(PathBuf::from("/home/u/ws/task")),
-                source: Some(PathBuf::from("/home/u/ws/task/main.rs")),
+                cwd: Some(PathBuf::from("/srv/ac/ws/task")),
+                source: Some(PathBuf::from("/srv/ac/ws/task/main.rs")),
                 ..SubmitRequest::default()
             })
             .expect_err("ambiguous submit must fail");

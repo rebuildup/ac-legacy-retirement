@@ -763,7 +763,7 @@ fn target_lines(state: &State, pal: &Palette) -> Vec<(String, Style)> {
 }
 
 /// Source path relative to the problem dir when it lives underneath —
-/// `src/b.rs` instead of `/Users/…/abc487/src/b.rs` (#532). Anything
+/// `src/b.rs` instead of `/checkout/abc487/src/b.rs` (#532). Anything
 /// else falls back to the `~`-shortened absolute path.
 fn relative_source(source: &str, dir: Option<&str>) -> String {
     if let Some(dir) = dir.filter(|d| !d.is_empty()) {
